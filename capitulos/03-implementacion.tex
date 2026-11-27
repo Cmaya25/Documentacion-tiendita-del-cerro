@@ -14,7 +14,8 @@ Los elementos principales son:
   \item \texttt{Gestores}: contiene el \texttt{GestorFila} y el \texttt{GestorDias}, que controlan la cola y el paso de los días.
   \item \texttt{entrada}, \texttt{salida} y \texttt{puesto 1} a \texttt{puesto 4}: puntos por los que se mueven los aldeanos.
   \item \texttt{ZonaEntrega}: el mostrador, un collider con \textit{Is Trigger}.
-  \item \texttt{Monedas}, \texttt{noche} y \texttt{perder}: la interfaz del contador y las pantallas de fin de día y de derrota.
+  \item \texttt{Monedas}: el contador de monedas y dias.
+  \item \texttt{noche} y \texttt{perder}: las pantallas de fin de día y de derrota.
   \item \texttt{Cofre}: el cofre dentro de la casita, con su Animator y su collider.
   \item \texttt{Canvas / PanelCofre}: el menú del interior del cofre.
   \item \texttt{GestorCofre} e \texttt{Inventario}: la lógica del menú y las existencias.
@@ -60,9 +61,54 @@ Los elementos principales son:
     \texttt{BotonVelocidad} & Botón del suelo que, por 20 monedas, sube la velocidad del jugador. Es el power-up del juego. \\
     \hline
   \end{tabular}
-  \caption{Scripts principales del videojuego.}
-  \label{tab:scripts}
 \end{table}
+
+\section{Animación del jugador}
+
+El jugador se anima con el Animator \texttt{player.controller}, que tiene tres estados:
+
+\begin{itemize}
+  \item \texttt{idl}: el personaje quieto. Es el estado inicial.
+  \item \texttt{walk}: el personaje andando.
+  \item \texttt{pickup}: el gesto de coger o entregar un producto.
+\end{itemize}
+
+Cada estado tiene cuatro animaciones, una por dirección (arriba, abajo, izquierda y derecha).
+En lugar de crear un estado por cada animación, cada estado es un \textit{Blend Tree} de tipo \textit{2D Simple Directional}: elige la animación según dos parámetros, \texttt{direccionX} y \texttt{direccionY}.
+
+El Animator usa cuatro parámetros:
+
+\begin{itemize}
+  \item \texttt{direccionX} y \texttt{direccionY} (\textit{float}): hacia dónde mira el personaje.
+  \item \texttt{moviendose} (\textit{bool}): si se está moviendo o no.
+  \item \texttt{pickup} (\textit{trigger}): se activa al pulsar la barra espaciadora.
+\end{itemize}
+
+Las transiciones son:
+
+\begin{itemize}
+  \item De \texttt{idl} a \texttt{walk} cuando \texttt{moviendose} pasa a \textit{true}, y de \texttt{walk} a \texttt{idl} cuando vuelve a \textit{false}.
+  \item Desde \textit{Any State} a \texttt{pickup} con el trigger \texttt{pickup}, para que el gesto pueda empezar tanto quieto como andando.
+  \item De \texttt{pickup} a \texttt{idl} cuando termina la animación (\textit{Exit Time}).
+\end{itemize}
+
+Todas las transiciones tienen duración 0.
+
+El script \texttt{player} actualiza estos parámetros en cada fotograma.
+La dirección no se pone a cero al pararse, sino que se guarda la última en la que se movió, para que el personaje quieto siga mirando hacia ese lado:
+
+\begin{lstlisting}
+void ActualizarAnim()
+{
+    // La última dirección elige la animación dentro del Blend Tree
+    anim.SetFloat("direccionX", ultimaDireccion.x);
+    anim.SetFloat("direccionY", ultimaDireccion.y);
+    // Cambia entre idl y walk
+    anim.SetBool("moviendose", movimiento != Vector3.zero);
+}
+\end{lstlisting}
+
+\figura{animator-player}{1}{Grafo del Animator del jugador.}
 
 \section{Animación del cofre}
 
@@ -76,7 +122,7 @@ Se pasa de uno a otro con dos \textit{triggers}:
 
 El script espera lo que dura la animación antes de mostrar el menú, para que no aparezca antes de que el cofre termine de abrirse.
 
-\figura{animator-cofre}{0.8}{Grafo del Animator del cofre.}
+\figura{animator-cofre}{1}{Grafo del Animator del cofre.}
 
 \input{capitulos/gdd/06-tecnologias}
 

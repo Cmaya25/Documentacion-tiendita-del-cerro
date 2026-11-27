@@ -1,7 +1,7 @@
 \chapter{Cumplimiento de los requisitos}
 \label{chap:requisitos}
 
-La tabla~\ref{tab:requisitos} resume cómo cumple el videojuego cada apartado obligatorio del enunciado.
+Aqui se resume cómo cumple el videojuego cada apartado obligatorio del enunciado.
 
 \begin{table}[H]
   \centering
@@ -14,20 +14,18 @@ La tabla~\ref{tab:requisitos} resume cómo cumple el videojuego cada apartado ob
     El jugador tiene animaciones de estar quieto, caminar y recoger (\texttt{pickup}), cada una en las cuatro direcciones, controladas por un Animator con los parámetros de dirección y movimiento. \\
     \hline
     Un enemigo y varias formas de recibir daño &
-    El juego no tiene un enemigo como tal: el daño es económico, porque las monedas son la vida del jugador y mientras tenga monedas sigue jugando. Se pierden de tres formas: un aldeano al que se le acaba la paciencia se va enfadado y el jugador pierde la mitad del valor de su pedido; la cena de los gatitos cuesta 20 monedas cada noche; y quedarse con monedas negativas acaba la partida (véase la sección de mecánicas). \\
+    El juego no tiene un enemigo como tal: el daño es económico, porque las monedas son la vida del jugador y mientras tenga monedas sigue jugando. Se pierden de tres formas: un aldeano al que se le acaba la paciencia se va enfadado y el jugador pierde la mitad del valor de su pedido; la cena de los gatitos cuesta 20 monedas cada noche; y comprar ampliaciones con el riesgo de quedarse con monedas negativas al terminar el día. \\
     \hline
     Power-up &
-    Botón de velocidad: al pisarlo y pagar 20 monedas, la velocidad del personaje sube de 4,5 a 6. Es una mejora permanente que se compra con el dinero ganado. \\
+    Botón de velocidad: al pisarlo y pagar 20 monedas, la velocidad del personaje sube de 4,5 a 6. Es una mejora permanente que se compra con el dinero ganado. Vacas: al pisarlas y pagar 60 monedas, se obtiene una vaca que produce leche. \\
     \hline
     Dos niveles o pantallas distintos &
     El juego tiene dos pantallas: la escena principal y la pantalla de inventario, que se abre cada vez que el jugador entra en el cofre. \\
     \hline
     Condición de victoria, de derrota y puntuación &
-    Derrota: si las monedas bajan de cero aparece la pantalla de fin de partida. Puntuación: las monedas. En esta primera parte no hay una victoria final: es un modo de supervivencia en el que se sigue jugando mientras queden monedas y se van desbloqueando mejoras. La victoria como tal se añadirá en una segunda parte. \\
+    Derrota: si las monedas bajan de cero aparece la pantalla de fin de partida. Puntuación: las monedas. En esta primera parte no hay una victoria final, es un modo de supervivencia en el que se sigue jugando mientras queden monedas y se van desbloqueando mejoras. La victoria como tal se añadirá en una segunda parte. \\
     \hline
   \end{tabular}
-  \caption{Requisitos obligatorios y estado.}
-  \label{tab:requisitos}
 \end{table}
 
 \section{Entrega}

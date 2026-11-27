@@ -1,0 +1,539 @@
+\chapter{Scripts y clases}
+\label{chap:scripts}
+
+En este capítulo se documentan uno a uno todos los scripts del proyecto.
+De cada uno se explica brevemente:
+
+\begin{itemize}
+  \item \textbf{Qué hace:} su función dentro del juego.
+  \item \textbf{Qué hay que meter:} los componentes que necesita el objeto y lo que hay que asignar en el Inspector para que funcione.
+  \item \textbf{Qué resuelve:} el problema concreto que soluciona.
+\end{itemize}
+
+En los scripts con una parte más compleja se incluye también un fragmento del código comentado.
+
+Los scripts están agrupados según la parte del juego de la que se encargan: los gestores generales, los aldeanos y sus pedidos, el jugador, el cofre, los power-ups y, por último, el script de editor.
+
+% =====================================================================
+\section{Patrones comunes}
+% =====================================================================
+
+Antes de ver cada script, hay dos técnicas que se repiten en casi todos.
+
+\subsection{Instancia única}
+Los scripts que solo existen una vez en la escena (\texttt{GestorDias}, \texttt{GestorFila}, \texttt{ContadorMonedas}, \texttt{Inventario} y \texttt{PanelCofre}) guardan una referencia a sí mismos en una variable estática llamada \texttt{instancia}.
+Así cualquier otro script puede usarlos sin tener que arrastrarlos a mano en el Inspector, por ejemplo \texttt{ContadorMonedas.instancia.Sumar(5)}.
+
+\begin{lstlisting}
+public static ContadorMonedas instancia;
+
+void Awake()
+{
+    instancia = this;   // Awake se ejecuta antes que cualquier Start
+}
+\end{lstlisting}
+
+\subsection{Corrutinas}
+Todo lo que tiene que esperar (el tutorial, la aparición de los aldeanos, el turno, la noche, los avisos\ldots) se hace con corrutinas: funciones que devuelven \texttt{IEnumerator} y se pueden pausar con \texttt{yield return} sin congelar el resto del juego.
+Se arrancan con \texttt{StartCoroutine} y se pueden cancelar con \texttt{StopCoroutine}.
+
+% =====================================================================
+\section{Gestores del juego}
+% =====================================================================
+
+\subsection{GestorDias}
+\label{sec:script-gestordias}
+
+\textbf{Qué hace.}
+Controla el ciclo de la partida: enseña el tutorial al empezar, arranca cada día, muestra la pantalla de noche cuando termina, cobra la cena de los gatitos y, si las monedas bajan de cero, muestra la pantalla de derrota y congela el juego.
+
+\textbf{Qué hay que meter.}
+Va en el objeto \texttt{Gestores}.
+En el Inspector hay que asignar el objeto del \texttt{tutorial}, la \texttt{pantallaNoche} con sus textos \texttt{textoDia} y \texttt{textoMonedas}, el texto del día del HUD (\texttt{textoDiaHud}) y la pantalla de derrota (\texttt{pantallaSinMonedas}).
+También se configuran \texttt{duracionNoche} (4 segundos) y \texttt{costeCena} (20 monedas).
+
+\textbf{Qué resuelve.}
+Une todas las partes del juego en un orden: primero el tutorial, luego el día, luego la noche y vuelta a empezar.
+Los demás scripts no necesitan saber en qué día están ni cuándo empieza el siguiente; solo avisan a \texttt{GestorDias} cuando pasa algo (se va el último aldeano o se acaban las monedas).
+
+\textbf{Fragmento: el tutorial antes del primer día.}
+En Unity, \texttt{Start} puede ser una corrutina si devuelve \texttt{IEnumerator}.
+Lo aprovechamos para que el primer día no empiece hasta que hayan pasado los diez segundos del tutorial:
+
+\begin{lstlisting}
+IEnumerator Start()
+{
+    Time.timeScale = 1f;   // por si venía bloqueado de antes
+    ...
+    diaActual = 1;
+    // Espera a que termine el tutorial antes de empezar el día
+    yield return StartCoroutine(MostrarTutorial());
+    EmpezarDia();
+}
+
+IEnumerator MostrarTutorial()
+{
+    if (tutorial != null) tutorial.SetActive(true);
+    yield return new WaitForSeconds(10f);
+    if (tutorial != null) tutorial.SetActive(false);
+}
+\end{lstlisting}
+
+\textbf{Fragmento: la noche.}
+La cena se cobra antes de enseñar la pantalla para que las monedas aparezcan ya descontadas.
+Si con ese gasto se pierde la partida, la corrutina se corta con \texttt{yield break} y no llega a salir la noche:
+
+\begin{lstlisting}
+IEnumerator Noche()
+{
+    ContadorMonedas.instancia.Gastar(costeCena);
+    if (partidaPerdida) yield break;
+
+    textoDia.text = "Termina el dia " + diaActual;
+    textoMonedas.text = "x" + ContadorMonedas.instancia.monedas;
+    pantallaNoche.SetActive(true);
+
+    yield return new WaitForSeconds(duracionNoche);
+
+    pantallaNoche.SetActive(false);
+    diaActual++;
+    EmpezarDia();
+}
+\end{lstlisting}
+
+Para la derrota, \texttt{PerderPartida()} pone \texttt{Time.timeScale = 0}, lo que detiene todo lo que depende del tiempo (movimiento, animaciones, turnos y esperas).
+
+\subsection{GestorFila}
+\label{sec:script-gestorfila}
+
+\textbf{Qué hace.}
+Es el script más grande del juego.
+Cada día crea cuatro aldeanos, los coloca en la fila, gestiona el turno del primero, recibe las entregas del jugador, cobra o penaliza al acabar el turno y avisa a \texttt{GestorDias} cuando se va el último.
+
+\textbf{Qué hay que meter.}
+Va en el objeto \texttt{Gestores}.
+En el Inspector hay que asignar:
+\begin{itemize}
+  \item \texttt{prefabNpc}: el prefab del aldeano.
+  \item \texttt{personajes}: los \textit{Animator Override Controllers} de los aldeanos (uno por personaje).
+  \item \texttt{entrada}, \texttt{salida} y \texttt{puestos}: objetos vacíos de la escena que marcan el recorrido de la fila.
+  \item \texttt{itemsPosibles}: los productos que pueden pedir los aldeanos.
+  \item Los valores \texttt{cantidadInicial} (4), \texttt{esperaEntreApariciones} (1 s) y \texttt{duracionTurno} (30 s).
+\end{itemize}
+
+\textbf{Qué resuelve.}
+Centraliza toda la lógica de la cola, de forma que cada aldeano (\texttt{npc}) solo sabe moverse y mostrar cosas, y es el gestor quien decide a dónde va cada uno y cuándo le toca.
+También evita que salgan dos aldeanos iguales el mismo día: al empezar cada día baraja la lista de personajes y los va sacando en orden.
+
+\textbf{Fragmento: el turno.}
+Es la corrutina principal del juego.
+Se repite cada fotograma (\texttt{yield return null}) hasta que se acaba el tiempo o se entrega todo el pedido, y mientras tanto actualiza la cara del aldeano y le quita la propina si se ha pasado el 60\,\% del tiempo:
+
+\begin{lstlisting}
+IEnumerator Turno(npc n)
+{
+    turnoEnCurso = true;
+    n.MostrarBocadillo(true);
+    n.MostrarPedido();
+    n.MostrarAnimo(true);
+
+    tiempoRestante = duracionTurno;
+    while (tiempoRestante > 0f && !PedidoCompletado(n))
+    {
+        tiempoRestante -= Time.deltaTime;
+
+        float progreso = 1f - tiempoRestante / duracionTurno;
+        n.ActualizarAnimo(progreso);
+        if (progreso > 0.6f && n.pedido.propina)
+        {
+            n.pedido.propina = false;   // se pierde la propina
+            n.pedido.total -= 2;
+            n.MostrarPedido();
+        }
+        yield return null;   // espera al siguiente fotograma
+    }
+
+    if (!PedidoCompletado(n)) { CobrarPenalizacion(n); n.AnimoFinal(); }
+    else                      { Cobrar(n); }
+
+    n.BocadilloFinal();
+    fila.Remove(n);
+    n.IrA(salida.position, () => AlSalirNpc(n));
+    turnoEnCurso = false;
+
+    foreach (npc otro in fila) MandarASuPuesto(otro);   // el resto avanza
+}
+\end{lstlisting}
+
+\textbf{Fragmento: barajar los personajes.}
+Para elegir los aldeanos sin repetir se usa el algoritmo de Fisher-Yates, que recorre la lista desde el final e intercambia cada elemento con otro al azar de los anteriores.
+El método es genérico (\texttt{<T>}), así que sirve para listas de cualquier tipo:
+
+\begin{lstlisting}
+void Barajar<T>(List<T> lista)
+{
+    for (int i = lista.Count - 1; i > 0; i--)
+    {
+        int j = Random.Range(0, i + 1);
+        (lista[i], lista[j]) = (lista[j], lista[i]);   // intercambio
+    }
+}
+\end{lstlisting}
+
+Otros métodos importantes:
+\begin{itemize}
+  \item \texttt{EntregarItem()}: lo llama \texttt{ZonaEntrega}. Comprueba que lo que lleva el jugador en brazos es lo que pide el aldeano y, si es así, resta una unidad del pedido y deja los brazos vacíos.
+  \item \texttt{GenerarPedido()}: elige al azar un producto entre los desbloqueados y una cantidad entre su mínimo y su máximo.
+  \item \texttt{AlSalirNpc()}: destruye al aldeano que llega a la salida y, si era el último del día, llama a \texttt{GestorDias.TerminarDia()}.
+\end{itemize}
+
+\subsection{ContadorMonedas}
+\label{sec:script-contador}
+
+\textbf{Qué hace.}
+Guarda las monedas del jugador, las muestra en el HUD y enseña durante un segundo y medio un texto con cada cambio: \texttt{+N} en azul cuando se gana y \texttt{-N} en granate cuando se pierde.
+Si al gastar las monedas quedan por debajo de cero, avisa a \texttt{GestorDias} de que se ha perdido.
+
+\textbf{Qué hay que meter.}
+Va en el objeto \texttt{Monedas} de la interfaz.
+Hay que asignar el texto del contador (\texttt{texto}), el texto de los cambios (\texttt{textoCambio}) y las monedas iniciales (50).
+
+\textbf{Qué resuelve.}
+Es el único sitio donde se modifican las monedas, así que la comprobación de la derrota está en un solo lugar y vale para cualquier gasto: penalizaciones, cena o compras.
+
+\textbf{Fragmento: reiniciar el aviso.}
+Si llegan dos cambios seguidos, el segundo tiene que verse su segundo y medio completo.
+Por eso se guarda la corrutina que oculta el texto y se cancela antes de lanzar una nueva:
+
+\begin{lstlisting}
+void MostrarCambio(string mensaje, Color color)
+{
+    textoCambio.text = mensaje;
+    textoCambio.color = color;
+    textoCambio.gameObject.SetActive(true);
+
+    if (ocultarCambio != null) StopCoroutine(ocultarCambio);
+    ocultarCambio = StartCoroutine(OcultarCambio());
+}
+\end{lstlisting}
+
+% =====================================================================
+\section{Aldeanos y pedidos}
+% =====================================================================
+
+\subsection{npc}
+\label{sec:script-npc}
+
+\textbf{Qué hace.}
+Controla a un aldeano: lo mueve hasta un punto con su animación de andar, muestra el bocadillo con el pedido (icono, unidades que faltan y precio) y cambia el icono de ánimo según se le acaba la paciencia.
+Al terminar su turno cambia el bocadillo por uno pequeño que solo lleva el emote final.
+
+\textbf{Qué hay que meter.}
+Va en el prefab \texttt{NPC}, que necesita un \texttt{Animator}.
+Hay que asignar los objetos hijos del bocadillo (\texttt{bocadillo}, \texttt{contenedorPedido}, \texttt{iconoPedido}, \texttt{cantidadPedido}, \texttt{precioPedido}), el hijo \texttt{animo} con la lista \texttt{spritesAnimo} (ordenada de más contento a más enfadado) y el sprite del bocadillo pequeño.
+
+\textbf{Qué resuelve.}
+Permite que todos los aldeanos usen el mismo prefab: con \texttt{PonerPersonaje()} se le cambia el \textit{Animator Override Controller} y cambia el aspecto sin tocar nada más.
+Además separa lo visual de la lógica: el aldeano no decide nada, solo obedece al \texttt{GestorFila}.
+
+\textbf{Fragmento: moverse y avisar al llegar.}
+El método \texttt{IrA} recibe, además del destino, una función opcional (\texttt{Action}) que se ejecuta al llegar.
+Así el mismo método sirve para empezar el turno al llegar al mostrador o para destruir al aldeano al llegar a la salida:
+
+\begin{lstlisting}
+public void IrA(Vector3 posicion, Action alLlegar = null)
+{
+    destino = new Vector3(posicion.x, posicion.y, transform.position.z);
+    this.alLlegar = alLlegar;
+    caminando = true;
+
+    float lado = Mathf.Sign(destino.x - transform.position.x);
+    anim.SetFloat("direccionX", lado);   // mira hacia donde va
+    anim.SetBool("moviendose", true);
+}
+
+void Update()
+{
+    if (!caminando) return;
+    transform.position = Vector3.MoveTowards(
+        transform.position, destino, velocidad * Time.deltaTime);
+
+    if (Vector3.Distance(transform.position, destino) < 0.01f)
+    {
+        caminando = false;
+        anim.SetBool("moviendose", false);
+
+        Action aviso = alLlegar;   // se borra antes de llamarla
+        alLlegar = null;           // para que no se ejecute dos veces
+        aviso?.Invoke();
+    }
+}
+\end{lstlisting}
+
+\textbf{Fragmento: el ánimo.}
+\texttt{ActualizarAnimo} recibe el progreso del turno (de 0 a 1) y lo reparte en tramos iguales, uno por sprite.
+El último sprite se reserva para cuando el aldeano se va sin su pedido, por eso se limita el índice con \texttt{Mathf.Clamp}:
+
+\begin{lstlisting}
+int tramos = spritesAnimo.Length - 1;              // 6 sprites -> 5 tramos
+int indice = Mathf.FloorToInt(progreso * tramos);
+indice = Mathf.Clamp(indice, 0, tramos - 1);
+animo.sprite = spritesAnimo[indice];
+\end{lstlisting}
+
+\subsection{Pedido}
+\label{sec:script-pedido}
+
+\textbf{Qué hace.}
+Guarda lo que quiere un aldeano: el producto, la cantidad, las unidades que faltan por entregar, el precio total y si todavía conserva la propina.
+Tiene métodos para restar una unidad entregada (\texttt{RestarItem}), saber si está completo (\texttt{Completado}) y calcular el precio sin propina (\texttt{PrecioTotal}), que se usa para la penalización.
+
+\textbf{Qué hay que meter.}
+Nada: no es un componente, sino una clase normal de C\# que crea \texttt{GestorFila} con \texttt{new Pedido(item, cantidad)} y guarda dentro de cada aldeano.
+Lleva \texttt{[System.Serializable]} para que se vea en el Inspector del aldeano durante el juego, lo que sirve para comprobar que los pedidos se generan bien.
+
+\textbf{Qué resuelve.}
+Agrupa los datos de un pedido en un solo objeto, en vez de tener varias variables sueltas en el aldeano, y calcula el precio al crearse: $\textit{precio} \times \textit{cantidad} + 2$ de propina.
+
+\subsection{Item}
+\label{sec:script-item}
+
+\textbf{Qué hace.}
+Es la ficha de datos de un producto: nombre, icono, cantidad mínima y máxima que puede pedir un aldeano, precio por unidad y si necesita las vacas para estar disponible.
+
+\textbf{Qué hay que meter.}
+Es un \textit{ScriptableObject}, así que no va en ningún objeto de la escena.
+Los productos se crean como archivos desde \textit{Create > Tiendita > Item} y se guardan en la carpeta \texttt{Items} (trigo, lana y leche).
+
+\textbf{Qué resuelve.}
+Permite añadir o ajustar productos sin tocar el código: basta con crear un archivo nuevo y rellenarlo en el Inspector.
+El método \texttt{Desbloqueado()} centraliza la regla de la leche, que solo está disponible tras comprar las vacas.
+Estos archivos solo se leen durante el juego; las cantidades del cofre se guardan en \texttt{Inventario} porque los cambios en un ScriptableObject se quedarían guardados en el archivo.
+
+\subsection{ZonaEntrega}
+\label{sec:script-zona}
+
+\textbf{Qué hace.}
+Detecta si el jugador está en el mostrador y, si pulsa la barra espaciadora, llama a \texttt{GestorFila.EntregarItem()}.
+
+\textbf{Qué hay que meter.}
+Un \texttt{Box Collider 2D} con \textit{Is Trigger} activado que cubra la zona delante del mostrador.
+El jugador tiene que tener un collider y un \texttt{Rigidbody2D} para que Unity detecte la entrada.
+
+\textbf{Qué resuelve.}
+Limita las entregas a un sitio concreto del mapa: el jugador tiene que ir físicamente al mostrador.
+Además dibuja la zona en la vista \textit{Scene} del editor (azul si está vacía y roja si el jugador está dentro) con \texttt{OnDrawGizmos}, lo que ayudó a colocarla.
+
+% =====================================================================
+\section{Jugador}
+% =====================================================================
+
+\subsection{player}
+\label{sec:script-player}
+
+\textbf{Qué hace.}
+Mueve al personaje con W, A, S y D, lanza la animación de coger con la barra espaciadora y envía al Animator la dirección y si se está moviendo.
+
+\textbf{Qué hay que meter.}
+Va en el objeto \texttt{player}, que necesita un \texttt{Animator} con los parámetros \texttt{direccionX}, \texttt{direccionY}, \texttt{moviendose} y \texttt{pickup}, un collider y un \texttt{Rigidbody2D}.
+La \texttt{velocidad} se ajusta en el Inspector (4,5).
+
+\textbf{Qué resuelve.}
+Tres problemas habituales del movimiento 2D:
+\begin{itemize}
+  \item Normaliza el vector de movimiento para que en diagonal no se vaya más rápido.
+  \item Guarda la última dirección para que, al pararse, el personaje siga mirando hacia donde andaba en lugar de volver a mirar abajo.
+  \item Bloquea el movimiento mientras el cofre está abierto, porque las flechas y la barra espaciadora se usan en el menú.
+\end{itemize}
+
+\begin{lstlisting}
+movimiento.Normalize();   // para que en diagonal no vaya más rápido
+
+if (movimiento != Vector3.zero)
+{
+    ultimaDireccion = movimiento;   // al pararse sigue mirando ahí
+}
+\end{lstlisting}
+
+El desplazamiento se aplica en \texttt{FixedUpdate} multiplicando por \texttt{Time.fixedDeltaTime}, para que la velocidad sea la misma sea cual sea la tasa de fotogramas.
+
+% =====================================================================
+\section{Cofre e inventario}
+% =====================================================================
+
+\subsection{Inventario}
+\label{sec:script-inventario}
+
+\textbf{Qué hace.}
+Guarda cuántas unidades quedan de cada producto en el cofre y cuál lleva el jugador en brazos.
+Cada mañana rellena el cofre y deja los brazos vacíos.
+
+\textbf{Qué hay que meter.}
+Va en el objeto \texttt{Inventario}.
+En la lista \texttt{diaria} se indica qué productos aparecen cada mañana y cuántas unidades (28 de cada uno).
+
+\textbf{Qué resuelve.}
+Las existencias se guardan en un \texttt{Dictionary<Item, int>}, que permite consultar la cantidad de un producto directamente, sin recorrer listas.
+También impone la regla principal del juego: el jugador solo puede llevar una unidad a la vez.
+
+\textbf{Fragmento: coger un producto.}
+Si el jugador ya llevaba algo, primero se devuelve al cofre, así que se puede cambiar de producto sin perder unidades:
+
+\begin{lstlisting}
+public bool TomarUno(Item item)
+{
+    if (Cantidad(item) <= 0) return false;   // no queda
+
+    DevolverLlevado();       // lo que llevaba vuelve al cofre
+    existencias[item]--;
+    llevando = item;
+    return true;
+}
+\end{lstlisting}
+
+\subsection{Cofre}
+\label{sec:script-cofre}
+
+\textbf{Qué hace.}
+Cuando el jugador entra en su zona, bloquea al personaje, lanza la animación de abrir, espera a que termine y abre el menú.
+Al cerrar el menú lanza la animación de cerrar.
+
+\textbf{Qué hay que meter.}
+Va en el objeto \texttt{Cofre} de la casita, con un \texttt{Box Collider 2D} con \textit{Is Trigger} y un \texttt{Animator} con los \textit{triggers} \texttt{abrir} y \texttt{cerrar}.
+En \texttt{duracionApertura} se pone lo que dura la animación (0,6 s).
+
+\textbf{Qué resuelve.}
+Que el menú no aparezca antes de que el cofre termine de abrirse, y que no se vuelva a abrir nada más cerrarlo: la variable \texttt{puedeAbrir} obliga a alejarse y volver a entrar.
+
+\subsection{PanelCofre}
+\label{sec:script-panelcofre}
+
+\textbf{Qué hace.}
+Controla el menú del cofre: lo abre refrescando las casillas, mueve la selección con las flechas, coge un producto o sale con la barra espaciadora y lo cierra.
+También guarda la variable estática \texttt{vacasDesbloqueadas} y calcula el nivel actual, que es el número de día.
+
+\textbf{Qué hay que meter.}
+Va en el objeto \texttt{GestorCofre}.
+Hay que asignar el \texttt{panel} de la interfaz, las ocho casillas en orden (\texttt{slots}), el marco del botón \textit{Salir} y el número de \texttt{columnas} (4).
+
+\textbf{Qué resuelve.}
+Permite manejar un menú en cuadrícula solo con el teclado.
+Su propiedad \texttt{Bloqueado} es la que consulta \texttt{player} para no moverse mientras el cofre está abierto.
+
+\textbf{Fragmento: moverse por la cuadrícula.}
+La selección es un único número: de 0 a 7 son las casillas y 8 es el botón \textit{Salir}.
+Con el resto de la división entre las columnas se sabe en qué columna se está, para no saltar de fila al ir a izquierda o derecha:
+
+\begin{lstlisting}
+if (Input.GetKeyDown(KeyCode.RightArrow)
+    && seleccion % columnas < columnas - 1 && seleccion + 1 < slots.Length)
+    seleccion++;
+if (Input.GetKeyDown(KeyCode.LeftArrow) && seleccion % columnas > 0)
+    seleccion--;
+if (Input.GetKeyDown(KeyCode.UpArrow) && seleccion - columnas >= 0)
+    seleccion -= columnas;
+if (Input.GetKeyDown(KeyCode.DownArrow))
+{
+    if (seleccion + columnas < slots.Length) seleccion += columnas;
+    else seleccion = salir;   // desde la última fila se baja a Salir
+}
+\end{lstlisting}
+
+\subsection{SlotCofre}
+\label{sec:script-slot}
+
+\textbf{Qué hace.}
+Representa una casilla del menú del cofre.
+Cada vez que se abre el cofre, \texttt{Refrescar()} decide si la casilla está bloqueada (porque no se ha llegado a su nivel o porque necesita las vacas), la pinta en gris si lo está y actualiza la cantidad que queda.
+
+\textbf{Qué hay que meter.}
+Va en cada casilla (\texttt{Slot1} a \texttt{Slot8}).
+Hay que asignar el \texttt{item} que contiene (puede quedar vacío), su \texttt{nivelMinimo} y sus partes: icono, textos de nombre, cantidad y nivel, y el marco de selección.
+
+\textbf{Qué resuelve.}
+Separa la lógica de cada casilla de la del menú: \texttt{PanelCofre} solo pregunta \texttt{PuedeElegirse}, que es verdadero si la casilla está desbloqueada y queda alguna unidad.
+
+\subsection{ItemEnBrazos}
+\label{sec:script-brazos}
+
+\textbf{Qué hace.}
+Muestra encima del jugador el icono del producto que lleva en brazos, o nada si no lleva ninguno.
+
+\textbf{Qué hay que meter.}
+Va en un objeto hijo del jugador con un \texttt{SpriteRenderer}.
+
+\textbf{Qué resuelve.}
+Que el jugador vea en todo momento qué lleva sin tener que abrir ningún menú.
+Como es hijo del jugador, se mueve con él sin necesidad de código.
+
+% =====================================================================
+\section{Power-ups}
+% =====================================================================
+
+\subsection{BotonVelocidad y BotonVacas}
+\label{sec:script-botones}
+
+\textbf{Qué hacen.}
+Son los dos botones del suelo.
+Cuando el jugador los pisa, comprueban si tiene monedas suficientes: si no, enseñan durante dos segundos el aviso ``no tienes suficientes monedas''; si las tiene, las cobran, cambian al sprite de pulsado y, dos segundos después, aplican su efecto y desaparecen.
+\texttt{BotonVelocidad} sube la velocidad del jugador de 4,5 a 6, y \texttt{BotonVacas} activa las vacas y pone a \texttt{true} \texttt{PanelCofre.vacasDesbloqueadas}, con lo que se desbloquea la leche.
+
+\textbf{Qué hay que meter.}
+Cada botón necesita un \texttt{SpriteRenderer} y un collider con \textit{Is Trigger}.
+En el Inspector se asignan los sprites normal y pulsado, el \texttt{precio} (20 y 60 monedas en la escena), el texto del aviso y, según el botón, la referencia al \texttt{jugador} o al objeto \texttt{vacas}.
+
+\textbf{Qué resuelven.}
+Permiten comprar mejoras sin menús: basta con pisar el botón.
+Como se comprueba el dinero antes de cobrar, comprar nunca puede hacer perder la partida, y la variable \texttt{pulsado} evita cobrar dos veces.
+
+\begin{lstlisting}
+IEnumerator PulsarBoton()
+{
+    if (ContadorMonedas.instancia.monedas < precio)
+    {
+        MostrarAviso();   // no llega el dinero
+        yield break;
+    }
+    ContadorMonedas.instancia.Gastar(precio);
+    pulsado = true;
+    sr.sprite = spritePulsado;
+
+    yield return new WaitForSeconds(2f);
+
+    SubirVelocidad();                  // o DesbloquearVacas()
+    this.gameObject.SetActive(false);  // el botón desaparece
+}
+\end{lstlisting}
+
+% =====================================================================
+\section{Script de editor}
+% =====================================================================
+
+\subsection{CrearCofre}
+\label{sec:script-crearcofre}
+
+\textbf{Qué hace.}
+No forma parte del juego, sino que añade un menú \textit{Tiendita} al editor de Unity con dos opciones:
+\begin{enumerate}
+  \item \textbf{Crear cofre, menú e inventario:} crea de una vez en la escena el panel del cofre con sus ocho casillas y el botón \textit{Salir}, el \texttt{GestorCofre}, el \texttt{Inventario}, el cofre del mapa y el \texttt{ItemEnBrazos} del jugador, y busca o crea los archivos de los productos.
+  \item \textbf{Conectar scripts:} modifica \texttt{player}, \texttt{GestorFila} y \texttt{GestorDias} para integrar el cofre (bloquear el movimiento, entregar solo lo que se lleva en brazos y rellenar el cofre cada mañana).
+\end{enumerate}
+
+\textbf{Qué hay que meter.}
+Nada en la escena: basta con que el archivo esté dentro de una carpeta llamada \texttt{Editor}, para que Unity lo use solo en el editor y no lo incluya en el ejecutable.
+
+\textbf{Qué resuelve.}
+El cofre se desarrolló en una rama distinta del resto del juego, y las escenas de Unity son difíciles de fusionar en Git cuando las modifican dos personas.
+Con este script el cofre se monta automáticamente en la escena principal sin tener que repetir el proceso a mano.
+Usa clases de \texttt{UnityEditor} como \texttt{MenuItem} y \texttt{Undo}, que permite deshacer todo lo creado con Ctrl+Z.
+
+\begin{lstlisting}
+[MenuItem("Tiendita/1. Crear cofre, menu e inventario")]
+static void CrearTodo()
+{
+    // Si ya existe, avisa y no crea nada para no duplicarlo
+    if (Object.FindObjectOfType<PanelCofre>(true) != null) { ... return; }
+    ...
+    Undo.RegisterCreatedObjectUndo(panel.gameObject, "Crear PanelCofre");
+}
+\end{lstlisting}

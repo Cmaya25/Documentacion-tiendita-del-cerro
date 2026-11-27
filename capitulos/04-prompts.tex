@@ -1,0 +1,239 @@
+\chapter{Anexo: uso de IA}
+\label{chap:prompts}
+
+El enunciado pide incluir los prompts utilizados.
+Durante el desarrollo del juego hemos utilizado inteligencia artificial (\textbf{Claude}, de Anthropic) para resolver dudas sobre Unity y C\#, entender partes del código, programar algunas funcionalidades, planificar las tareas más complejas, resolver dudas de Git y GitHub y redactar y dar formato a esta documentación.
+Muchos mensajes llevaban además capturas de pantalla de Unity, que no se reproducen aquí.
+
+\section{Resumen del uso de la IA}
+
+\begin{itemize}
+  \item Aprender a usar Unity paso a paso: \textit{Tilemaps}, recorte de \textit{sprites}, Animator, colliders y \textit{triggers}.
+  \item Diseñar la estructura del cofre y su menú, de forma que encajara con el código ya hecho de la tienda.
+  \item Escribir los scripts del cofre (\texttt{Inventario}, \texttt{SlotCofre}, \texttt{PanelCofre}, \texttt{Cofre} e \texttt{ItemEnBrazos}) y los pequeños cambios necesarios en \texttt{player}, \texttt{GestorFila} y \texttt{GestorDias}.
+  \item Resolver dudas de Git y GitHub al juntar el trabajo de las dos.
+\end{itemize}
+
+El código generado se ha probado en Unity y corregido cuando algo no funcionaba, por ejemplo el tamaño del collider del cofre o el orden de dibujo.
+Las decisiones de diseño son nuestras; la IA ha servido para implementarlas y explicarlas.
+
+\subsection*{Reflexión de Shumaya}
+
+Los scripts del cofre se escribieron con ayuda de la IA a partir de lo que yo le iba describiendo, y mi trabajo fue probarlos en Unity y conseguir que funcionaran dentro del juego.
+Tuve que recortar yo los \textit{sprites} del cofre y de los productos, colocar el cofre en la casita, ajustar su escala y reducir su \textit{collider} a 0,2 para que no se abriera desde lejos, y subir el \textit{Order in Layer} del \textit{canvas} del inventario a 2 para que no quedara tapado por otras cosas.
+Decidí hacer la apertura del cofre con un Animator y colliders, que es lo que hemos visto en clase, en lugar de resolverlo solo con código, y aprendí a corregir avisos del Animator como las transiciones sin condición.
+También aprendí a usar Git y GitHub: traer el trabajo de mi compañera, trabajar en mi propia rama y subirla para fusionarla con la de Ainoa.
+
+
+\section{Prompts de Ainoa}
+
+Los prompts de esta sección están ordenados por fecha y tal y como se escribieron.
+Los primeros pertenecen a un juego de plataformas anterior, del que se partió para el movimiento del personaje.
+
+\subsection{13 de noviembre: juego de plataformas}
+\begin{enumerate}
+  \item holaa quiero que edites el script del movimiento del personaje para que el salto se haga con la w
+  \item ahora cuando se clicke espacio se hace la accion de atacar, no se como hacerlo ayudame desde cero. tiene que ser similar a como lo estamos ahciendo, con las animations en el animator controler con flechas y con hitboxes
+  \item va todo perfecto menos un detalle. entiendo que desplazamiento de ataque funciona para que valla hacia alante al atacar o nose porque el sptrite del ataque es mas ancho que el sprite idl por lo que deberia irse hacia adelante al atacar y luego volver al sitio. la cuestiion es que edito la variable en uniti y no veo cambios la he puesto a 10
+  \item okey vamos a hacer que los gizmos se pongan en rojo solo cuando toca cosas y sino pues no , en plan el de tocando suelo y el de atacar y tambien al enemigo cuando toca
+  \item vamos a hacer el script del jugador a partir de este para que se mueva y poco mas (+ script \texttt{cuadrado})
+\end{enumerate}
+
+\subsection{16 de noviembre: La Tiendita del Cerro}
+\begin{enumerate}[resume]
+  \item vamos a hacer ahora que al puslar el espacio haga la animacion de pickup, haz solo un trigger de pickup para uqe yop desde el animator y un blend tree pueda gestionar lcon las flechas
+  \item tengo 3 capas en mi tilemap pero se me ahn descuadrado como lo arreglo
+  \item holaaa vale ha estado funcionando las cosas. ahora quiero hacer que mi juego tenga un contador de monedas y que se muestre sobre el elemento monedas un texto con la tipografia que tengo en assets de el numero de monedas que hay
+  \item okey acabo de crear el 3d object textmeshpro ppero al poner texto de prueba no salen las letras como tienen que ser creo que estan mal recortadas d ela plantilla
+  \item (interrumpido)
+  \item y que ?
+  \item valer ahora quiero hacer una cosa compleja y quiero que me ayudaes a organizar las subtares para hacerme una imagen mental. quiero hacer una serie de npc. al empezar la prtida apareceran 4 aleatoriamente haciendo fila en la parte superior de la pantalla. el priomero de la fila sacara un cuadro de dialogo y empezara un temporizador de un minuto. al ñterminar se ira . el resto de npcs abanzaran un puesto en la fila y el siguiente sacara su cuadro de dialago y asi sucesitvamente.
+  \item genera las animaciones de 10 de los npc. solo se van a mover a izquierda y derecha y el lidl solo el de mirando hacia abajo
+  \item ni se dibde esta eso de herramientas generar animaciones npc
+  \item vale tengo un script pero no se que hacer con el
+  \item vale puedo eliminar ya la carpeta de editor
+  \item vale ahora que ya tengo animaciones para todos los personajes cual deberia ser el siguiente paso
+  \item vale haz el script, si los npc salen desde un vorde de la pantalla andando de lado. llengan a un punto y se ponen a hacer fila
+  \item okey funciona perfecto si vamos a ver como hacer el script para la fila
+  \item vale ahora mismo no acaba de funcionar si que es vd que ejecuto y en el hierarchy puedo ver que se crean los npc pero no los veo
+  \item okey hasta ahora funciona todo bien. elimina del codigo del prefav las variables y metodos de debug que ya no se usan y quita dell gestori de fila lo de reponer al irse
+  \item okey he tocado algo y no se el que ahora todos los npc salen directamente con el bocadillo y me da la impresion que el prefav tiene el script guardado 2 veces porque pasa eso
+  \item ayudame a revisar porque el sprite del grangero se ve tan pequeño
+  \item porque si tengo guardado el prefav con z 6 luego los npc salen con z 0
+  \item que significa el Awake en npc script
+  \item para que sirve allegar
+\end{enumerate}
+
+\subsection{17 de noviembre}
+\begin{enumerate}[resume]
+  \item explicame a fondo el gestor fila
+  \item okey lo tengo todo claro ahora quiero hacer un indicador del estado de animo de cada npc. para eso dividimos la duracion del turno entre los sprites de indicador que tengo que son 5 + 1 cuando ya ha terminado el turno. cuando va pasando ese rango de teimpo se va cambiando el sprite de el subobjeto animo dentro del prefav que esta puesto sobre el dialogo
+  \item que hace esto
+\begin{lstlisting}
+int indice = Mathf.FloorToInt(progreso * tramos); indice = Mathf.Clamp(indice, 0, tramos - 1);
+\end{lstlisting}
+  \item okey me gustaria que al terminar el turno el sprite del cuadro de dialogo del prefav se mueva hasta -1.8 y se cambie el sprite a dialog\_box asi mientras se va no se queda el emote flotando
+  \item perfe ahora solo me falta que al pasar al bocadillo final y eso lo de animo se superpone con el bocadillo del siguiente npc por lo que habria que cabiarle la z
+  \item vale ahora quiero hacer algo bastante complejo y tampoco se por deonde empezar. quiero basicamente que los aldeano me pican cosas y yo se lo doy. quiero que haya unos itemps primero solo trigo y luego ire añadiendo mas. vendra un aldeano y me pedira una cantidad aleatoria de ese item. de momento solo quiero hacer que me lo pidan, no quiero hacer la interaccion ni el amacenaje de los items. no hagas nada, dame un planing para saber por donde empezar
+  \item Explicame ppas a fondo lo que es un ScriptableObject, pros y contras de usarlo para mis items y que otras opciones tengo si no quisiera usar eso un prefav no vale??
+  \item okey entonces esta version serviria para cuando quiera gestionar mi inventario, intercambiar con los aldeanos o recogerlos del suelo
+  \item okey vamos a hacer pues vamos a empezar poco a poco a que los aldeanos cuando aparecen tengan un pedido pensado
+  \item vale ahora vamos a hace que cuando hablen los npc muestren el icono del item y la cantidad
+  \item que es un TMP\_Text
+\end{enumerate}
+
+\subsection{18 de noviembre}
+\begin{enumerate}[resume]
+  \item vale ahora quiero hacer que al terminar elturno se reste a las monedas la mitad del precio total
+  \item vale ahora vamos a cambiar como vunciona el juego cuando se va el ultimo npc de la pantalla dermina el dia, hay una pantalla de noche en la que aparece el numero de dia que acaba de terminar y las monedas que tienes y despues de unos segundos omienza el dia siguiente en el que vuelve a hacerse esto de los npc. de momento vamos a hacer que haya 5 dias y despues se bloquea el juego
+  \item en vez de con una pantalla lo quiero hacer con un objeto 2d que acabo de crear llamado noche
+  \item como comentar mas de una linea shortcut vs code
+  \item hay otra manera de hacer que al terminar el dia en gestor de filas llamar a la variable noche es que esa manera de hacerlo no me gusta
+  \item vamos con la opcion 2
+  \item se puede hacer insancia tambien el gestor de fila para no tener que ir pasandolo como parametro
+  \item y porque hace falta que tanto gestor fila y gestor dia tengan su elemento en el hierarchy
+  \item vale ahora tengo el el elemento que contiene y muestra el contador de monedas y tiene unn texto para mostrar tambien el dia actual. quiero que eso este funcional y que cuando salga la patalla de noche se oculten los textos porque actualmente aunque he revisado la z aparecen sobre la pantalla de noche
+  \item vale solo modificando lo de order in layer lo he solucionado asi que lo de ocultar de noche puedes eliminarlo. lo de texto dia hud funiona perfeco pero ahora por la noche no aparecen los txtos de dia terminado y monedas
+  \item no encuentro el order in layer de los textos
+\end{enumerate}
+
+\subsection{20 de noviembre}
+\begin{enumerate}[resume]
+  \item oli oli hoy quiero hacer que si el jugador esta en una ubicacion del mapa yle da al boton espacion se resta 1 de los items a entregar del pedido del npc que tiene el turno
+  \item cambialo a ontriggerenter2d
+  \item añadele a zona entrega un gizmos en azul si no esta el jugador y en rojo si esta detro
+  \item vale ahora toca que cuando los npc no les quede nada por entregar pued se vallan con el animo que tienen en ese momento
+  \item perfecto si dale con las monedas
+  \item perfecto ahora me gustaria que cada vez que se suma o se resta aparezca debajo del contador de monedas (ahora creo el TMP=) cuanto se ha sumado o restado
+  \item vamos a poner otros colores porque son demasiado vibrantes para mi paleta de colores. el color del + que sea un azul pero no ten chillon y el de - rojo pero mas granato o apagado
+  \item no se acaban de ver bien con este color de fondo ajunsta el contraste (+ captura)
+  \item okey vamos a hacer ahora que cada noche se te cobre un alquiler de 20 monedas
+  \item tu crees que a nivel de narrativa queda bien un alquiler o es raro. quiero que se cobre algo por la noche para sumarle dificultad y que exista la posibilidad de quedarte a cero y perder. el juego tiene stetica de grangita cozzy con un gatito de prota y varios aldeanos que vienen a comprar. si no es con la escusa de alquiler de que otras maneras lo podria justificar
+  \item cambiamos a coste cena de una
+  \item cuando llega la noche que pongo \textquotedbl comida para gatitos -20\textquotedbl{} o queda mejor sintacticamente de otra forma
+  \item un text mesh pro puede tener una parte de un color y otra parte de otro?
+  \item vale dame un color como el que estabamos usando hasta ahora pero que ahora contraste con un fondo oscuro
+  \item vale ahora vamos a hacer que si te quedas sin monedas, bueno si llegas a -1 pierdes el juego, creo que hay que cambiar porque estaba puesto en que no se podia bajar de 0 las monedas, pero ahora cuando llegues a -1 se parara todo y saldra un objeto 2d que ya he creado que podra fin del juego te has quedado sin monedas
+  \item no se que ha pasado pero se ha jodido todo, en el scene lo veo bien y al ejecutar se mueven las cosas de sitio y de capa nose no se ve nada
+\end{enumerate}
+
+\subsection{24 de noviembre}
+\begin{enumerate}[resume]
+  \item como gestiono con animation controler pero quero que cambie entre dos sprites no entre dos animations
+  \item vale he hecho un objeto y le he puesto un colider 2d ayudame aqui cuando lo ise que cambie al otro sprite y que ejecute desbloquearvacad (+ script \texttt{BotonVacas})
+  \item ahoraque el activar bacas compruebe si hay 100 monedas si las hay las resta y sino muestra un texto que es parte de este propio boton que dice no hay dinero suficiente
+  \item vale quiero que haya una variable global que sea se han desbloqueado las bacas si o no, para eso lo pongo en los gestores de dias verdad o mejor en otro sitio
+  \item como hago lo del return aqui (+ código de \texttt{PulsarBoton})
+  \item no se que pasa que cuando pisa el personaje no pasa nada
+\end{enumerate}
+
+\subsection{25 de noviembre}
+\begin{enumerate}[resume]
+  \item acabo de añadir muchas cosas relacionadas con gestion de inventario. necesito que me digas si actualmetne llos npc distinguen entre que item le entregas y tambien si ponendo vacasdesbvloqueadas true no se donde se activan los nuevos items tanto en el inventario como en los pedidos de los npcs
+  \item vale ya la he añadido a items posibvles y he cambiado botonvacas. en los pedidos me da igual que salgan pedidos con leche aunque no este desbloqueada \textquotedbl segun yo asi es mas dificil porque te quitan mas dinero y te presionan para que desbloquees las vacas. ahora vamos a hacer lo de que en el cofre se desbloquee con el boton y ya estaria
+  \item tiene sentido esto en el turno? (+ código del bucle del turno con la propina)
+  \item vale no veo la actualizacion de precios cuonforme se enfada porque puede ser
+  \item okey eso ya funciona ahora dime porque hay algo de delay cuando abro el cofre hasta que sale el inventario
+  \item bueno a ver me lo he pensado y si que vamos a hacer lo de que hasta que no desbloquees las vacas que no pidan leche los npc
+\end{enumerate}
+
+\subsection{26 de noviembre}
+\begin{enumerate}[resume]
+  \item porque no puedo acceder a las propiedades de jugador en boton velocidad
+  \item hola tenemos que desctivar lo de que con la e se abre el invenrtario borralo de llos scripts y que no quede rastro
+\end{enumerate}
+
+\subsection{27 de noviembre}
+\begin{enumerate}[resume]
+  \item sacame un listado de todos los prompts de este chat en orden
+\end{enumerate}
+
+\section{Prompts de Shumaya}
+
+Esta sección recoge los prompts, tal y como se escribieron, ordenados por apartados.
+Las fechas se indican solo en los apartados en los que se ha podido comprobar.
+
+\subsection{Primeros pasos: tilemap y planteamiento del cofre}
+\begin{enumerate}
+  \item hola estoy empezando un nuevo proyecto en unity y me gustaria que me digas com usar los assets para que pueda crear un tablon de anuncios o como un menu de cosas disponibles para nuestro juego y me gustaría empezar con el tile map
+  \item y quiero crear en el tile map con el mismo icono girandolo para dar margenes
+  \item no consigo girar para hacer los bordes ya que el shift +[ no me funciona
+  \item vale vamos muy retrasados con esto y la verdad es que no se como avanzar. mi compañera de trabajo ya tiene toda su parte avanzada y no quiero retrasarme mas. dime que quieres que te pase de codigo o de otras cosas para que veas el proyecto total y lyego me ayudes a terminat mi parte. por mi parte te voy a pasar el prototipo de lo que quiero tener en esa escene ya que es parte de un total ( la partede mi compañera ainoa) y tambine te voy a pasar el repositorio de github para que puedas verlo
+  \item a ver la idea es hacer una videojuego de carrie de objetos desde un inventario en el que cada mañana aparecen un numero determinado de productos, en este caso es en el primer nivel solo aparece el trigo y hay que coger por cada uno de los items aunque el aldeano me pida 3 simepre se lo tengo que entregar por unidad hasta llegar a los que me pida (esta seria la dificultad) luego el siguiente reto es que si no llego al objetibo de lo que me pide cada cliente/ aldeano el se desquita llevandose la mitad de las monedas que tengo. sabiendo que necesito un numero de monedas minimas al dia para pasar al final de nivel en que aparecera la leche al aldo y asi por vez. un aldeano segun vamos pasando de nivel y van apareciendo cosas en el inventario  segun assets que tenemos y bueno la idea es que cada vez que me acerque al cofre, este se abra (con una animacion)y aparezca luego el interior de este. solo se visibilizara como con color y para elegir el trigo y el resto estará en gris y sin opcion de eleccion hasta que llega a los siguientes niveles. una vez haya hecho la eleccion de lo que quiero sacar del cofre saldre del interior del cofre y mi personaje principal aparecerá llevando en brazos el item que he elegido, es este caso seria un trigo para luego entregárselo al aldeano/ comprador. Dentro del cofre solo se va a poder elegir con las teclas flechas para moverse y para elegir lo que quiero con la barra espaciadora. se va a poder salir del cofre sin se elige un item con la barra espaciadora desde el item en que estas posicionado por las teclas de flecha o con el botón salir abajo si no quieres seleccionar nada de items sino solo el boton de salir. lo mayores desafios es que no se nada de como crear nada de todo eso asi que segub la estuctura del proyecto y todo lo que tienes ya con la repo. ayúdame a hacerlo todo paso a paso y de forma detallada y descriptiva
+  \item vale recuenda que si me he equivocado en cualquier cosa a la hora de la eleccion del item y he salido del cofre, este puede ser devuelto solo con volver a entrar al cofre otra vez con este item y escoger otro (volvería al inventario)
+  \item volvamos otra vez desde el principio teniendo en cuenta este cambio vale y dándole los códigos completos con los cambios ya hechos. también ten en cuenta que el cofre va a estar dentro de lo podriamos llamarle casa y hay que entrar dentro de ella y luego acercarnos al cofre desde dentro de lo que es la "casita".
+\end{enumerate}
+
+\subsection{Traer el trabajo de Ainoa y colocar el cofre}
+\begin{enumerate}[resume]
+  \item vale, estoy de vuelta, quiero traer del repositorio los cambios de mi compañera ayudame con eso
+  \item vale empecemos, quiero que hagamos las cosas lo más rápido posible, y si hay forma de meter codigo o como un xml vayamos por ahi
+  \item cunado descomprima el script en que carpeta específicamente tengo que hacerlo ? o cual va a ser la jerarquia ? y como veo que funciona bien ?
+  \item dame el paso a paso de copiar las carpetas después de descomprimir
+  \item no se como ver si mi carpeta es un repositorio
+  \item no se donde buscar la carpeta de github desktop
+  \item esto no lo podiamos hacer desde el cmd ?
+  \item creo que ya esta, como lo compruebo?
+  \item Donde esta el menu tiendita?
+  \item no me ha salido nada
+  \item le doy clic y nada
+  \item no consigo arrastrar el item
+  \item como lo muevo dentro de la casita ?
+  \item me encuentro con el problema de que hay cosas por encima y no veo
+  \item no se llega a entregar nada
+\end{enumerate}
+
+\subsection{Animación del cofre y ajustes}
+\begin{enumerate}[resume]
+  \item y quiero tener una animacion de un cofre abriendose  a pratil de una imagen cofre cada que me acerque a el
+  \item si lo quiero con animator?
+  \item es que se tiene que notar que lo estoy haciendo yo y lo del animator es de lo poco que hemos hecho en clase asi como los coliders
+  \item puedes volver a pasarme el codigo pero comentado como el de antes, intenta copiar mi forma e hablar para los comentarios de como se hacen cada cosa, asi no voy tan perdida cuando vea el codigo
+  \item no te excedas en los comentarios, solo unos pocos  te has pasado bastante
+  \item como veo si ha compiladoo bien
+  \item quiero usar este cofre
+  \item la imagen de cofre puedo usarlo para la parte de la pantalla inventario haciendolo mas grande ?
+  \item lo quiero mas grande asi que lo he puesto a 8 y 8 y 1 esta bien ? o que mas puedo cambiar para que se quede bien
+  \item el cofre se anima cunado estoy demasiado lejos, basiacamente en las puertas de la casita y cuando sale la pantalla de como ha ido o si he perdido, me sale el cofre por encima de todo  y lo otro es que el cofre y nuestro personaje se mueve demasiado lento patra lo rapido que los clientes hacen el pedido
+  \item me falta tener que poner en gris los componentes y que no se puedan seleccionar si no estas en ese nivel y añadir la leche en el inventario y las vacas cuando dentro del nivel que esta vacío pasemos de nivel
+  \item tengo esto, es que la leche esta con mas leches com le hago?
+\end{enumerate}
+
+\subsection{25 de noviembre: subir el cofre a GitHub}
+\begin{enumerate}[resume]
+  \item quiero subir esto hasta ahora a github
+  \item quiero hacerlo desde el cmd, se me hace más facil
+\end{enumerate}
+
+\subsection{Preparación de la documentación}
+\begin{enumerate}[resume]
+  \item te voy a dar un repositorio de lo que tiene que ser la documentación para este proyecto y te voy a pasar como lo hizo unos compañeros con otro proyecto pero en formato pdf. la idea es crear los archivos y coiar lo  que nos pide el profesor en latex. recuerda como va mas o menos nuestro juego ya que tiene el repo del video juego tambien. \url{https://github.com/ainoita67/Deocumentaci-nVideojuego.git}.  repasa los puntos que se necesita para cada hacer bien el trabajo y los imprescindibles (+ archivo \texttt{Explicacion\_videojuego.pdf})
+\end{enumerate}
+
+\subsection{26 de noviembre: documentación en \LaTeX}
+\begin{enumerate}[resume]
+  \item quiero que revises otra vez el repositorio ya que  ainoa ha hecho cambios. para poder cumplir con el power up hemos añadido un boton que aumenta la velocidad a cambio de monedas
+  \item aun isgue compilando
+  \item como se ve en latex el pdf?
+  \item vale una cosa mas ayudame a traer la repo de documentacion android a mi ordenador  y luego los cambios que se ha echo en le video juego
+  \item MIK no esta abierto
+  \item como confirmo que lo que dice esta bien ?
+  \item porque no me sale la extensión de latex en el visual code
+  \item no quiero pisar lo que ha echo Ainoa prefiero crear una documentación nueva y subir mi repo a github para que ella la vea. me ayudas a crearla ?
+\end{enumerate}
+
+\subsection{27 de noviembre: documentación y cambios del juego}
+\begin{enumerate}[resume]
+  \item me ayudas con los nombre de las figuras que tengo que poner
+  \item vale para previsualizar el pdf como le hago ?
+  \item no me responde cont alt v me pone el mocrofino de copilot
+  \item no me sale nada en el main pdf
+  \item ahora quiero meter mas imagenes como por ejemplo animator-player.png. dime donde lo pongo
+  \item otra vez se ha borrado el main pdf
+  \item con esto todo lo que voy cambiando se cambia tambien?
+  \item quiero traer los utimos cambios de video juego que es como un mini tutorial de juego
+  \item volvamos a traer los cambios
+  \item quiero que me ayudes a cambiar las partes que estan pendientes y meter estas nuevas imagenes en un lugar correcto
+  \item vamos a hacer otra ves el zip con todos los cambios pero antes de generarlos quiero que me preguntes todo lo que esta pendiente de hacer dentro del documento para no me salga nada pendiente
+\end{enumerate}
+

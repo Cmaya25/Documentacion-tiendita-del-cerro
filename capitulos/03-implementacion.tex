@@ -1,0 +1,94 @@
+\chapter{Implementación}
+\label{chap:implementacion}
+
+Este capítulo explica las clases utilizadas, los paquetes empleados y cómo está montada la escena, como pide el enunciado.
+
+\section{Estructura de la escena}
+
+Todo el juego está en una sola escena, \texttt{SampleScene}.
+Los elementos principales son:
+
+\begin{itemize}
+  \item \texttt{Grid}: el mapa, con tres \textit{Tilemaps} (suelo, paredes y caminos).
+  \item \texttt{player}: el jugador, con un collider y un Rigidbody2D.
+  \item \texttt{Gestores}: contiene el \texttt{GestorFila} y el \texttt{GestorDias}, que controlan la cola y el paso de los días.
+  \item \texttt{entrada}, \texttt{salida} y \texttt{puesto 1} a \texttt{puesto 4}: puntos por los que se mueven los aldeanos.
+  \item \texttt{ZonaEntrega}: el mostrador, un collider con \textit{Is Trigger}.
+  \item \texttt{Monedas}, \texttt{noche} y \texttt{perder}: la interfaz del contador y las pantallas de fin de día y de derrota.
+  \item \texttt{Cofre}: el cofre dentro de la casita, con su Animator y su collider.
+  \item \texttt{Canvas / PanelCofre}: el menú del interior del cofre.
+  \item \texttt{GestorCofre} e \texttt{Inventario}: la lógica del menú y las existencias.
+\end{itemize}
+
+\section{Scripts}
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{|p{3.7cm}|p{11cm}|}
+    \hline
+    \textbf{Script} & \textbf{Qué hace} \\
+    \hline
+    \texttt{Item} & Ficha de datos de un producto (nombre, icono, cantidad mínima y máxima, precio). Es un \textit{ScriptableObject}. \\
+    \hline
+    \texttt{Pedido} & Lo que pide un aldeano: producto, cantidad total y cantidad que le falta por recibir. \\
+    \hline
+    \texttt{npc} & Un aldeano: se mueve a su puesto, muestra el bocadillo con el pedido y cambia de cara según se agota su paciencia. \\
+    \hline
+    \texttt{GestorFila} & Crea la fila de aldeanos, controla el turno del primero, cobra los pedidos y aplica la penalización si se acaba el tiempo. \\
+    \hline
+    \texttt{GestorDias} & Cuenta los días, cobra la cena de los gatitos por la noche y muestra la pantalla de derrota. \\
+    \hline
+    \texttt{ContadorMonedas} & Guarda las monedas y muestra cada ingreso y gasto. Si bajan de cero, avisa de que se ha perdido. \\
+    \hline
+    \texttt{ZonaEntrega} & Detecta que el jugador está en el mostrador y entrega una unidad con la barra espaciadora. \\
+    \hline
+    \texttt{player} & Movimiento con W, A, S y D. Se detiene mientras el cofre está abierto. \\
+    \hline
+    \texttt{Cofre} & Detecta con un \textit{trigger} que el jugador se acerca, lanza la animación de abrir y después muestra el menú. \\
+    \hline
+    \texttt{PanelCofre} & Gestiona el menú: abrirlo, moverse con las flechas, elegir con la barra espaciadora y salir. \\
+    \hline
+    \texttt{SlotCofre} & Una casilla del menú: muestra icono, nombre, cantidad y nivel, y se pone en gris si está bloqueada. \\
+    \hline
+    \texttt{Inventario} & Guarda las existencias de cada producto, las repone cada mañana y recuerda qué producto lleva el jugador en brazos. \\
+    \hline
+    \texttt{ItemEnBrazos} & Dibuja encima del jugador el icono del producto que lleva. \\
+    \hline
+    \texttt{BotonVacas} & Botón del suelo: si el jugador tiene 60 monedas las paga, aparecen las vacas y se desbloquea la leche. \\
+    \hline
+    \texttt{BotonVelocidad} & Botón del suelo que, por 20 monedas, sube la velocidad del jugador. Es el power-up del juego. \\
+    \hline
+  \end{tabular}
+  \caption{Scripts principales del videojuego.}
+  \label{tab:scripts}
+\end{table}
+
+\section{Animación del cofre}
+
+El cofre se anima con un Animator que tiene dos estados: \texttt{Cerrado}, que es el estado inicial y no hace nada, y \texttt{CofreAbrir}, que reproduce cinco fotogramas del sprite del cofre abriéndose.
+Se pasa de uno a otro con dos \textit{triggers}:
+
+\begin{itemize}
+  \item \texttt{abrir}: lo activa el script \texttt{Cofre} cuando el jugador entra en su collider.
+  \item \texttt{cerrar}: lo activa \texttt{PanelCofre} al cerrar el menú.
+\end{itemize}
+
+El script espera lo que dura la animación antes de mostrar el menú, para que no aparezca antes de que el cofre termine de abrirse.
+
+\figura{animator-cofre}{0.8}{Grafo del Animator del cofre.}
+
+\input{capitulos/gdd/06-tecnologias}
+
+\section{Paquetes externos}
+
+El juego no utiliza paquetes de terceros: todo lo que se ha instalado procede del propio Unity.
+Los más relevantes son:
+
+\begin{itemize}
+  \item \textbf{2D Animation, 2D Sprite y 2D Tilemap Editor:} para recortar los \textit{sprites}, animarlos y pintar el mapa con la paleta de \textit{tiles}.
+  \item \textbf{Universal Render Pipeline (URP) 2D:} el sistema de dibujado de la escena 2D.
+  \item \textbf{TextMeshPro:} textos más nítidos en la interfaz, con la fuente pixel art.
+\end{itemize}
+
+En el \textit{Package Manager} del proyecto figuran el conjunto de herramientas 2D, URP 14.0.12, TextMeshPro 3.0.7 y UGUI. No se ha descargado ni instalado nada más.

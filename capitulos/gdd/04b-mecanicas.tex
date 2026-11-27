@@ -1,0 +1,77 @@
+\subsection{Mecánicas y contenido}
+\label{sec:mecanicas}
+
+\subsubsection{Mecánicas del jugador}
+
+\begin{itemize}
+  \item \textbf{Moverse:} el personaje se mueve en las cuatro direcciones con las teclas W, A, S y D.
+  \item \textbf{Acercarse al cofre:} al llegar al cofre, que está dentro de la casita, el cofre se abre con una animación y aparece el menú del interior. El personaje se queda quieto mientras el cofre está abierto.
+  \item \textbf{Elegir un producto:} dentro del menú el jugador se mueve con las flechas y elige con la barra espaciadora. Cada elección saca \textbf{una sola unidad} del cofre y cierra el menú.
+  \item \textbf{Llevar el producto:} el personaje lleva en brazos el producto elegido. Solo puede llevar uno a la vez.
+  \item \textbf{Salir sin elegir:} se puede salir del cofre con el botón \textit{Salir}, situado debajo de las casillas, o seleccionándolo con las flechas y pulsando la barra espaciadora.
+  \item \textbf{Cambiar de producto:} si el jugador se equivoca, puede volver a acercarse al cofre llevando el producto, devolverlo y elegir otro.
+  \item \textbf{Entregar:} en la zona del mostrador, con la barra espaciadora se entrega al aldeano que tiene el turno una unidad del producto que lleva. Solo se acepta si coincide con lo que ha pedido.
+\end{itemize}
+
+\figura{tienda}{0.8}{Escena principal: la casita con el cofre, el mostrador y los aldeanos en la fila.}
+
+\subsubsection{Mecánicas del cofre y el inventario}
+
+El interior del cofre es un menú de ocho casillas, una por nivel.
+Cada casilla muestra el nombre del producto, su icono, la cantidad que queda y el nivel en el que se desbloquea.
+Las reglas son las siguientes:
+
+\begin{itemize}
+  \item Al empezar solo está disponible el \textbf{trigo}. El resto de casillas aparecen en gris y no se pueden elegir.
+  \item La \textbf{leche} no depende del nivel: se desbloquea al comprar las vacas (véase más abajo). Su casilla muestra la palabra \textit{Vacas} en lugar del nivel.
+  \item Las casillas siguientes (la \textbf{lana} y los niveles cuarto a octavo) están reservadas para próximas versiones. Esos niveles están en construcción y seguirán la dinámica de la leche.
+  \item Cada mañana el cofre se rellena con 28 unidades de cada producto.
+  \item Una casilla sin existencias tampoco se puede elegir.
+\end{itemize}
+
+\figura{menu-cofre}{0.7}{Menú del interior del cofre con el trigo disponible y el resto de casillas bloqueadas.}
+
+\subsubsection{Mecánicas de los aldeanos}
+
+\begin{itemize}
+  \item \textbf{Fila:} cada día los aldeanos entran por la puerta, se colocan en sus puestos delante del mostrador y esperan su turno. Solo el primero de la fila es atendido.
+  \item \textbf{Pedido:} cada aldeano pide un producto y una cantidad al azar, dentro de un mínimo y un máximo que depende del producto. Su petición aparece en un bocadillo con el icono, la cantidad y el precio.
+  \item \textbf{Entrega unidad a unidad:} aunque el aldeano pida varias unidades, el jugador siempre las lleva de una en una, y para cada una tiene que volver al cofre. Esa es la dificultad principal del juego.
+  \item \textbf{Paciencia:} cada aldeano tiene un tiempo limitado, y su cara cambia de contento a enfadado según se agota.
+  \item \textbf{Cobro:} si recibe todo lo que pidió, paga el precio del pedido más una propina de 2 monedas. La propina se pierde si se tarda más del 60\,\% del tiempo en atenderle. Si se le acaba el tiempo, se va enfadado y el jugador pierde la mitad de lo que valía el pedido.
+\end{itemize}
+
+\figura{danio-monedas-enfadado}{0.7}{Un aldeano enfadado porque se ha agotado su paciencia: el jugador pierde la mitad del valor del pedido.}
+
+\subsubsection{Mecánicas de monedas, días y noche}
+
+\begin{itemize}
+  \item \textbf{Monedas:} se empieza con 50. Son la vida del jugador: mientras tenga monedas sigue jugando. Un contador en pantalla muestra las monedas y enseña brevemente cada cambio, con un más o un menos.
+  \item \textbf{Día:} el día termina cuando el último aldeano de la fila se va.
+  \item \textbf{Noche:} aparece una pantalla con el resumen del día. Se pagan 20 monedas por la cena de los gatitos.
+  \item \textbf{Derrota:} si las monedas bajan de cero, el juego se detiene y aparece la pantalla \textit{Te has quedado sin monedas}.
+  \item \textbf{Fin de partida:} en esta primera parte no hay un final por días. El juego continúa mientras haya monedas y solo termina cuando se acaban; la victoria como tal llegará en una segunda parte.
+  \item \textbf{Nuevo día:} si no se ha perdido, empieza el día siguiente, el cofre se rellena y llega una nueva fila de aldeanos.
+\end{itemize}
+
+\subsubsection{Mecánica de las vacas}
+
+Las vacas son una ampliación de la tienda que se desbloquea con dinero: el jugador pisa un botón en el suelo y, si tiene al menos 60 monedas, las paga y aparecen las vacas. Es 10 más de las 50 con las que se empieza, para que este cambio de nivel no llegue demasiado pronto.
+Si no llega el dinero, aparece un aviso.
+Al comprarlas se desbloquea la leche: se puede coger en el cofre y los aldeanos empiezan a pedirla.
+Antes de comprarlas, los aldeanos solo piden productos que ya estén disponibles.
+
+\figura{ampliacion-nuevo}{0.7}{Ampliación de la tienda que se desbloquea al pagar con monedas.}
+
+\subsubsection{Power-up: botón de velocidad}
+
+Es una mejora del jugador que se compra con monedas. El jugador pisa un botón en el suelo y, si tiene al menos 20 monedas, las paga: el botón cambia de imagen, desaparece y la velocidad del personaje sube de 4,5 a 6.
+Es una decisión de riesgo, porque las monedas que se gastan no se pueden usar para pagar la cena de los gatitos por la noche.
+
+\figura{powerup}{0.7}{Botón del suelo que, al pisarlo, mejora la velocidad del personaje a cambio de monedas.}
+
+\subsubsection{Tutorial inicial}
+
+Al empezar la partida aparece durante diez segundos una imagen con las instrucciones del juego, y después comienza el primer día.
+
+\figura{tutorial}{0.8}{Pantalla de tutorial que aparece al empezar la partida.}

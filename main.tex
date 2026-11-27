@@ -1,0 +1,88 @@
+\documentclass[12pt,a4paper]{report}
+
+% --- Idioma y codificación ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+
+% --- Márgenes ---
+\usepackage[margin=2.5cm]{geometry}
+
+% --- Imágenes ---
+\usepackage{graphicx}
+\graphicspath{{figuras/}}   % busca las imágenes en la carpeta figuras/
+\usepackage{enumitem}   % permite continuar la numeración de las listas
+\usepackage{float}          % permite [H] = "pon la imagen exactamente aquí"
+
+% --- Color (para resaltar lo que falta por confirmar) ---
+\usepackage[table]{xcolor}
+
+% --- Código en monospace ---
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+           {Ú}{{\'U}}1 {Ñ}{{\~N}}1
+}
+
+% --- Títulos de capítulo: solo el título, sin "Capítulo N" encima ---
+\usepackage{titlesec}
+\titleformat{\chapter}{\normalfont\huge\bfseries}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+
+% --- Enlaces clicables en el índice ---
+\usepackage{hyperref}
+
+% saltos de parrafo
+\usepackage{parskip}
+
+% --- Numerar e incluir en el índice ---
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+% ------------------------------------------------------------------
+% Macros propias
+% ------------------------------------------------------------------
+
+% \pendiente{texto}: marca en rojo y negrita algo que hay que confirmar o rellenar.
+% Antes de entregar, busca "pendiente" en VS Code y quita todas las marcas.
+\newcommand{\pendiente}[1]{\textbf{\textcolor{red}{[PENDIENTE: #1]}}}
+
+% \figura{archivo}{ancho}{descripción}
+% Si la imagen existe en figuras/ la pone. Si no, pone un recuadro amarillo
+% para que el documento compile igualmente mientras faltan capturas.
+\newcommand{\figura}[3]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{figuras/#1.png}{%
+      \includegraphics[width=#2\textwidth]{#1}%
+    }{%
+      \fbox{\parbox{0.8\textwidth}{\centering\vspace{1.5cm}%
+        \colorbox{yellow}{\textbf{FALTA LA IMAGEN: figuras/#1.png}}%
+        \vspace{1.5cm}}}%
+    }
+    \caption{#3}
+  \end{figure}%
+}
+
+\title{La Tiendita del Cerro\\[0.3cm]\large Documentación del videojuego}
+\author{Ainoa López Lizana \and Shumaya Cerrón Matos}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+% --- Capítulos: uno por archivo ---
+\input{capitulos/01-introduccion}
+\input{capitulos/02-gdd}
+\input{capitulos/03-requisitos}
+\input{capitulos/03-implementacion}
+\input{capitulos/04-prompts}
+
+\end{document}

@@ -1,0 +1,50 @@
+\chapter{Cumplimiento de los requisitos}
+\label{chap:requisitos}
+
+La tabla~\ref{tab:requisitos} resume cómo cumple el videojuego cada apartado obligatorio del enunciado.
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{|p{4.2cm}|p{10.4cm}|}
+    \hline
+    \textbf{Requisito} & \textbf{Cómo se cumple} \\
+    \hline
+    Personaje principal animado (al menos tres animaciones) &
+    El jugador tiene animaciones de estar quieto, caminar y recoger (\texttt{pickup}), cada una en las cuatro direcciones, controladas por un Animator con los parámetros de dirección y movimiento. \\
+    \hline
+    Un enemigo y varias formas de recibir daño &
+    El juego no tiene un enemigo como tal: el daño es económico, porque las monedas son la vida del jugador y mientras tenga monedas sigue jugando. Se pierden de tres formas: un aldeano al que se le acaba la paciencia se va enfadado y el jugador pierde la mitad del valor de su pedido; la cena de los gatitos cuesta 20 monedas cada noche; y quedarse con monedas negativas acaba la partida (véase la sección de mecánicas). \\
+    \hline
+    Power-up &
+    Botón de velocidad: al pisarlo y pagar 20 monedas, la velocidad del personaje sube de 4,5 a 6. Es una mejora permanente que se compra con el dinero ganado. \\
+    \hline
+    Dos niveles o pantallas distintos &
+    El juego tiene dos pantallas: la escena principal y la pantalla de inventario, que se abre cada vez que el jugador entra en el cofre. \\
+    \hline
+    Condición de victoria, de derrota y puntuación &
+    Derrota: si las monedas bajan de cero aparece la pantalla de fin de partida. Puntuación: las monedas. En esta primera parte no hay una victoria final: es un modo de supervivencia en el que se sigue jugando mientras queden monedas y se van desbloqueando mejoras. La victoria como tal se añadirá en una segunda parte. \\
+    \hline
+  \end{tabular}
+  \caption{Requisitos obligatorios y estado.}
+  \label{tab:requisitos}
+\end{table}
+
+\section{Entrega}
+
+\begin{itemize}
+  \item Repositorio con el código: \url{https://github.com/ainoita67/La-Tiendita-del-Cerro}.
+  \item Ejecutable para Windows (\texttt{.exe}) con un archivo \texttt{.txt} que explica los controles. Ya están generados.
+  \item Este documento.
+\end{itemize}
+
+\section{Controles del juego}
+
+\begin{itemize}
+  \item \textbf{W, A, S, D:} mover al personaje.
+  \item \textbf{Acercarse al cofre:} abre el cofre y muestra el menú.
+  \item \textbf{Flechas:} moverse por las casillas del cofre.
+  \item \textbf{Barra espaciadora:} elegir un producto en el cofre y entregar un producto en el mostrador.
+  \item \textbf{Botones del suelo:} pisarlos para comprar las vacas (60 monedas) o la mejora de velocidad (20 monedas).
+  \item \textbf{Al empezar:} un tutorial de diez segundos explica el juego.
+\end{itemize}

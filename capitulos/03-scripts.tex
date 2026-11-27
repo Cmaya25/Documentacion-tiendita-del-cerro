@@ -502,6 +502,22 @@ public bool TomarUno(Item item)
 }
 \end{lstlisting}
 
+\textbf{Fragmento: rellenar el cofre cada mañana.}
+GestorDias llama a este método al empezar cada día. Vacía las existencias y las rellena con lo que indica la lista diaria (28 unidades de cada producto):
+
+\begin{lstlisting}
+public void NuevoDia()
+{
+    existencias.Clear();
+    llevando = null;   // los brazos quedan libres
+
+    foreach (Reposicion r in diaria)
+    {
+        if (r.item != null) existencias[r.item] = r.cantidad;
+    }
+}
+\end{lstlisting}
+
 \subsection{Cofre}
 \label{sec:script-cofre}
 
@@ -515,6 +531,33 @@ En duracionApertura se pone lo que dura la animación (0,6 s).
 
 \textbf{Qué resuelve.}
 Que el menú no aparezca antes de que el cofre termine de abrirse, y que no se vuelva a abrir nada más cerrarlo: la variable puedeAbrir obliga a alejarse y volver a entrar.
+
+\textbf{Fragmento: abrir el cofre con animación.}
+Al entrar el jugador se lanza el \textit{trigger} abrir. La corrutina espera lo que dura la animación y solo entonces enseña el menú. Mientras tanto, el personaje está bloqueado:
+
+\begin{lstlisting}
+void OnTriggerEnter2D(Collider2D otro)
+{
+    if (otro.GetComponent<player>() == null) return;   // solo el jugador
+    if (!puedeAbrir) return;
+
+    puedeAbrir = false;
+    StartCoroutine(Abrir());
+}
+
+IEnumerator Abrir()
+{
+    PanelCofre.instancia.Bloqueado = true;   // el personaje se queda quieto
+
+    if (anim != null)
+    {
+        anim.SetTrigger("abrir");
+        yield return new WaitForSeconds(duracionApertura);
+    }
+
+    PanelCofre.instancia.Abrir(this);   // enseña el menú
+}
+\end{lstlisting}
 
 \subsection{PanelCofre}
 \label{sec:script-panelcofre}
@@ -550,6 +593,21 @@ if (Input.GetKeyDown(KeyCode.DownArrow))
 }
 \end{lstlisting}
 
+\textbf{Fragmento: elegir un producto.}
+Con la barra espaciadora, si la selección es el botón \textit{Salir}, se cierra sin cambiar lo que se lleva. Si es una casilla, solo se coge si está disponible, y entonces el menú se cierra:
+
+\begin{lstlisting}
+void Elegir()
+{
+    if (seleccion == slots.Length) { Cerrar(); return; }   // botón Salir
+
+    SlotCofre slot = slots[seleccion];
+    if (!slot.PuedeElegirse) return;   // en gris o sin existencias
+
+    if (Inventario.instancia.TomarUno(slot.item)) Cerrar();
+}
+\end{lstlisting}
+
 \subsection{SlotCofre}
 \label{sec:script-slot}
 
@@ -564,6 +622,22 @@ Hay que asignar el item que contiene (puede quedar vacío), su nivelMinimo y sus
 \textbf{Qué resuelve.}
 Separa la lógica de cada casilla de la del menú: PanelCofre solo pregunta PuedeElegirse, que es verdadero si la casilla está desbloqueada y queda alguna unidad.
 
+\textbf{Fragmento: decidir si está bloqueada.}
+Los productos que necesitan las vacas solo miran si se han comprado; el resto, si se ha llegado a su nivel. Una casilla bloqueada se pinta en gris y no enseña la cantidad:
+
+\begin{lstlisting}
+public void Refrescar(int nivelActual)
+{
+    bool necesitaVacas = item != null && item.necesitaVacas;
+    bool desbloqueado = necesitaVacas ? item.Desbloqueado() : nivelActual >= nivelMinimo;
+    Bloqueado = item == null || !desbloqueado;
+
+    Color color = Bloqueado ? colorBloqueado : colorActivo;
+    textoCantidad.text = Bloqueado ? "" : "x" + Cantidad;
+    ...
+}
+\end{lstlisting}
+
 \subsection{ItemEnBrazos}
 \label{sec:script-brazos}
 
@@ -576,6 +650,20 @@ Va en un objeto hijo del jugador con un SpriteRenderer.
 \textbf{Qué resuelve.}
 Que el jugador vea en todo momento qué lleva sin tener que abrir ningún menú.
 Como es hijo del jugador, se mueve con él sin necesidad de código.
+
+\textbf{Fragmento: enseñar el producto.}
+En cada fotograma se mira qué lleva el jugador en el Inventario. El icono solo se enseña si hay producto y tiene sprite:
+
+\begin{lstlisting}
+void Update()
+{
+    Item item = Inventario.instancia != null ? Inventario.instancia.llevando : null;
+
+    // si no lleva nada, el SpriteRenderer se apaga
+    render.enabled = item != null && item.icono != null;
+    if (render.enabled) render.sprite = item.icono;
+}
+\end{lstlisting}
 
 \section{Power-ups}
 
